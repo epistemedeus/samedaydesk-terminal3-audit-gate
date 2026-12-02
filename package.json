@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy:testnet": "node scripts/deploy.mjs"
+    "receive:testnet": "node scripts/receive-existing.mjs",
+    "test": "node --test scripts/receive-existing.test.mjs"
   },
   "dependencies": {
-    "@terminal3/t3n-sdk": "4.30.0"
+    "@terminal3/t3n-sdk": "5.45.0"
   }
 }
