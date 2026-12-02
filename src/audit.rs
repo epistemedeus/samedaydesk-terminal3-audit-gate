@@ -219,6 +219,36 @@ mod tests {
     }
 
     #[test]
+    fn historical_signals_match_the_deployed_plan() {
+        let receipt: serde_json::Value =
+            serde_json::from_str(include_str!("../evidence/deployment.json")).unwrap();
+        let mut input: serde_json::Value = serde_json::from_slice(&sample(serde_json::json!({
+            "has_organization_schema": false,
+            "has_local_business_schema": true,
+            "has_person_authority_schema": false,
+            "has_faq_schema": false,
+            "has_llms_txt": false,
+            "has_indexable_service_pages": true,
+            "authority_evidence_count": 2,
+            "location_consistency_pct": 70,
+        })))
+        .unwrap();
+        input["public_id"] = receipt["invocation"]["public_id"].clone();
+        let actual = plan_audit(&serde_json::to_vec(&input).unwrap()).unwrap();
+        let actual: serde_json::Value = serde_json::from_slice(&actual).unwrap();
+        assert_eq!(actual, receipt["invocation"]);
+    }
+
+    #[test]
+    fn missing_and_malformed_inputs_are_rejected() {
+        for invalid in [b"".as_slice(), b"{", b"{}"] {
+            assert!(plan_audit(invalid)
+                .unwrap_err()
+                .starts_with("plan-audit: bad input:"));
+        }
+    }
+
+    #[test]
     fn unknown_fields_are_rejected() {
         let mut value: serde_json::Value =
             serde_json::from_slice(&sample(complete_signals())).unwrap();

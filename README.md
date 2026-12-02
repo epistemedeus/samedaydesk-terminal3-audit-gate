@@ -88,10 +88,12 @@ above shows the response shape.
 
 ```bash
 cargo fmt --check
-cargo test --lib
-cargo clippy --all-targets -- -D warnings
 rustup target add wasm32-wasip2
-cargo build --target wasm32-wasip2 --release
+cargo build --locked --target wasm32-wasip2 --release
+cargo test --locked --lib --target "$(rustc -vV | sed -n 's/^host: //p')"
+cargo clippy --locked --all-targets --target "$(rustc -vV | sed -n 's/^host: //p')" -- -D warnings
+npm ci
+npm test
 ```
 
 The component is written to:
@@ -110,44 +112,55 @@ scripts/check-component-imports.sh
 `scripts/check-component-imports.sh` accepts only WASI adapter imports plus
 the `plan-audit` export. It rejects `ap2/mandate` and every `host:*` package.
 
-## Terminal 3 sandbox deployment
+## Receive the existing testnet contract
 
-Complete the official Terminal 3 quickstart first. Keep the returned API key
-outside this repository and set `T3N_API_KEY` only in the local environment.
+Use Node 22 and `npm ci` for the pinned SDK 5.45.0. The receiver runs one
+synthetic `plan-audit` against the canonical name and explicit version from
+the original registration receipt for contract 484 at 0.1.0.
+`scripts/deploy.mjs` is the historical registration script. See the
+[September ABI review](evidence/COMPATIBILITY-20260922.md) for the guest
+interface independently of the SDK version.
 
-Install the pinned SDK dependency, build the component, and deploy:
+Root verifies the existing signer and tenant binding, the signed trust
+manifest at the exact testnet origin, and included test-credit coverage for
+handshake, authentication, both balance reads, and the invocation. Load the
+existing account inputs into the process environment through the approved
+private route.
+
+| Input | Value |
+| --- | --- |
+| `T3N_API_KEY` | Original Ethereum signing key used in the SDK's private signer flow |
+| `T3N_EXPECTED_SIGNER_ADDRESS` | Independently verified address bound to the existing account |
+| `T3N_EXPECTED_TENANT_DID` | Independently verified existing tenant DID |
+| `T3N_TESTNET_ORIGIN` | `https://cn-api.sg.testnet.t3n.terminal3.io` |
+| `T3N_MIN_AVAILABLE_BASE_UNITS` | Positive integer reserve for the invocation and final balance read, based on Root's coverage receipt |
+| `T3N_CONFIGURED_USE_APPROVED` | `1` after Root admits the account, trust, and coverage |
 
 ```bash
-npm install
-cargo build --target wasm32-wasip2 --release
-T3N_API_KEY=0x... T3N_ALLOW_UNSAFE_TRUST=1 npm run deploy:testnet
+node scripts/receive-existing.mjs --check
+node scripts/receive-existing.mjs --invoke
 ```
 
-The deploy script first requests the SDK's signed testnet trust manifest. At
-the time of this deployment that official endpoint returned HTTP 405, so the
-script refuses to proceed unless `T3N_ALLOW_UNSAFE_TRUST=1` explicitly permits
-the SDK's testnet-only `{ unsafe_trust_server: true }` path. Never use that
-opt-out for production. See [`evidence/BUGS.md`](evidence/BUGS.md).
+The default mode is the offline check. It verifies the configuration
+and local signer binding. The invocation mode verifies the operator-signed
+manifest and privately compares the DID returned by the authenticated
+session. If trust is refused, resolve manifest availability or validity
+with Terminal 3 at that same origin. The verified manifest fetch and
+Ethereum signer flow follow the SDK's documented interfaces.
+[SDK quickstart](https://docs.terminal3.io/developers/adk/get-started/quickstart) ·
+[Trust anchor guide](https://docs.terminal3.io/developers/adk/tips/verify-trust-anchor)
 
-Contract versions are immutable. On the same account, change
-`contractVersion` in `scripts/deploy.mjs` and the matching Cargo/WIT policy
-version before registering a revised build.
+The receipt contains timestamps, identity match, normalized JSON SHA-256
+hashes, and pre/post own balances in base units. Output validation compares
+the complete public plan to the recorded fixture result with the new opaque
+ID. A missing, failed, or imprecise balance is unknown. An unknown pre-read
+blocks invocation. Use the controller's account evidence before opening the
+session and after settlement to account for the whole window, including the
+session and both reads. Reconcile `reconciliation_required` before any retry.
+Errors carry fixed stage and error codes.
 
-The 2026-09-17 host notice does not require that for this contract. It
-imports no Terminal 3 host interface, including the removed `ap2/mandate`
-interface and `host:tenant/tenant-context`. Keep version `0.1.0` on the
-existing contract id `484`. See
-[`evidence/COMPATIBILITY-20260922.md`](evidence/COMPATIBILITY-20260922.md).
-
-Use a short stable contract tail:
-
-```text
-sdd-audit
-```
-
-Register version `0.1.0` with the official `TenantClient` flow and this WASM
-path. Save the returned `contract_id`, canonical script name, and invocation
-output for the public completion report. Never commit the one-time API key.
+`npm test` verifies source behavior with offline SDK and response fixtures.
+Record a separately admitted live run with its date and purpose as owner QA.
 
 ## Reproducible evidence
 
