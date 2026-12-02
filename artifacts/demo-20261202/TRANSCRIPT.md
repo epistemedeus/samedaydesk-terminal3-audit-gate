@@ -1,0 +1,5 @@
+# SameDayDesk Audit Gate
+
+**Saved testnet receipt.** On December 2, 2026, the original account completed one owner qualification invocation of `plan-audit` on existing testnet contract 484, version 0.1.0, with Terminal 3 SDK 5.45.0. The saved session ran from 11:40:51.465 to 11:40:56.650 UTC and the receipt records an identity match. The video shows the saved evidence with the merged source, input and public output hashes. The observed decrease of 42,150 available base units does not establish an isolated or final settled fee. Owner qualification provides no evidence of independent demand or revenue.
+
+**Separate local synthetic demonstration.** One maintained Rust fixture passed offline. It matched the qualified full public plan, with search readiness 48/100 (weak) and six prioritized fixes, starting with Organization JSON-LD and structured authority evidence. The public result keeps an opaque case ID, readiness and actions. The domain, contact email, internal notes and budget stay out of the public result. Playback introduces no additional testnet calls.

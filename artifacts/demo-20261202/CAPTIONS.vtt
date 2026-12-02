@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00.000 --> 00:06.500
+Saved receipt of a completed testnet audit on December 2, 2026.
+
+00:06.500 --> 00:13.080
+One plan-audit call on contract 484, version 0.1.0.
+The original account matched. This is playback of the saved receipt.
+
+00:13.080 --> 00:21.000
+The receipt records the merged source and the input and public output hashes.
+
+00:21.000 --> 00:28.120
+The balance change does not establish the final fee.
+The invocation was owner qualification with synthetic intake.
+
+00:28.120 --> 00:35.500
+Separate local synthetic fixture.
+One maintained Rust test passed offline on the approved source.
+
+00:35.500 --> 00:43.500
+The public audit plan scored 48/100, weak.
+The first fixes address Organization JSON-LD and authority evidence.
+
+00:43.500 --> 00:51.120
+The plan withholds the domain, contact email, internal notes and budget.
